@@ -22,12 +22,15 @@ ENV PIP_NO_CACHE_DIR=1 \
 # present at build-time for ``pip install .`` to resolve the package
 # metadata. The bundled clearing-profile JSON ships inside the package tree.
 COPY pyproject.toml README.md ./
+COPY requirements/runtime.txt ./requirements/runtime.txt
 COPY iso20022_bank_profile_mcp ./iso20022_bank_profile_mcp
 
-# Install this package (and its published runtime deps: mcp, pydantic,
-# defusedxml) into a self-contained virtualenv.
+# Install the published runtime deps (mcp, pydantic, defusedxml, ...) from
+# the hash-pinned requirements/runtime.txt, then this package on its own
+# (--no-deps), into a self-contained virtualenv.
 RUN python -m venv /opt/venv \
-    && /opt/venv/bin/pip install .
+    && /opt/venv/bin/pip install --require-hashes -r requirements/runtime.txt \
+    && /opt/venv/bin/pip install --no-deps .
 
 
 FROM python:3.15-slim@sha256:65a65fc7b30b06cb6df4930fd4650697cb23f4c2698ab81fc87e4b031bc36928
@@ -35,7 +38,7 @@ FROM python:3.15-slim@sha256:65a65fc7b30b06cb6df4930fd4650697cb23f4c2698ab81fc87
 LABEL org.opencontainers.image.title="iso20022-bank-profile-mcp" \
       org.opencontainers.image.description="Local MCP server that manages, validates, and serves bank-specific ISO 20022 clearing profiles and rule packs." \
       org.opencontainers.image.source="https://github.com/sebastienrousseau/iso20022-bank-profile-mcp" \
-      org.opencontainers.image.licenses="Apache-2.0"
+      org.opencontainers.image.licenses="Apache-2.0 OR MIT"
 
 # Non-root user (MCP clients launch the container with stdio; no extra
 # privileges needed).
