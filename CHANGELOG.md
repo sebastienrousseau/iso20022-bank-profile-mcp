@@ -17,7 +17,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `_dev_spec` is split into helpers to bring it under the complexity
   ceilings, and a new check fails if either file goes missing.
 
-
 ## [0.0.8] - 2026-12-05
 
 ### Security
