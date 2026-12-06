@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   requirement sets so no release affected by GHSA-mf5v-w3w3-f6cg (a denial
   of service in traceparent parsing) can resolve; the lockfiles carry 1.45.3
   (#80, #81).
+- Floored `filelock` at 4.3.0 in `requirements/build.in` and locked 4.3.3
+  (it pinned 4.2.4), so none of the 30 filelock advisories published on
+  2026-12-04 (GHSA-jcf5-mpj4-xfg8 and 29 others, all fixed in 4.3.0) can
+  resolve in the release tooling. Only filelock moved in
+  `requirements/build.txt`.
 - The container image installs nothing unpinned: the `poetry-core` build
   backend now comes hash-pinned from `requirements/runtime.txt`, the package
   is built without build isolation and installed as a wheel with `--no-deps`,
