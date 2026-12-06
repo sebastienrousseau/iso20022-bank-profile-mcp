@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.8] - 2026-12-05
+
+### Security
+
+- Floored `opentelemetry-api` at 1.45.2 in `pyproject.toml` and the
+  requirement sets so no release affected by GHSA-mf5v-w3w3-f6cg (a denial
+  of service in traceparent parsing) can resolve; the lockfiles carry 1.45.3
+  (#80, #81).
+- The container image installs nothing unpinned: the `poetry-core` build
+  backend now comes hash-pinned from `requirements/runtime.txt`, the package
+  is built without build isolation and installed as a wheel with `--no-deps`,
+  and `pip check` runs in the build (OpenSSF Scorecard Pinned-Dependencies,
+  code-scanning alert #27).
+
+### Changed
+
+- Pinned the remaining tag-pinned GitHub Actions by SHA and moved every
+  `pip install` in CI and the Dockerfile onto hash-pinned requirement files,
+  including a new `requirements/runtime.{in,txt}` for the image (#81).
+- Container base image moved from Python 3.14 slim to Python 3.15 slim,
+  pinned by digest (#75), and the `github-actions` group updated (#79).
+- Dependencies: `certifi` 2026.11.20, `pydantic` 2.14.4, `httpx` 0.29.0,
+  `ruff` 0.17.6 and `packaging` 26.4 (#80).
+- `glama.json` title and the README Glama badge follow the MCP server
+  standard; the image licence label now reads `Apache-2.0 OR MIT` (#81).
+
 ## [0.0.7] - 2026-11-13
 
 ### Fixed
@@ -268,6 +294,7 @@ serves, ahead of the November 2026 ISO 20022 milestones.
   every GitHub release; NIST SP 800-218 SSDF practice mapping in
   `SECURITY.md`; MCP registry + Glama directory manifests.
 
+[0.0.8]: https://github.com/sebastienrousseau/iso20022-bank-profile-mcp/compare/v0.0.7...v0.0.8
 [0.0.7]: https://github.com/sebastienrousseau/iso20022-bank-profile-mcp/compare/v0.0.6...v0.0.7
 [0.0.6]: https://github.com/sebastienrousseau/iso20022-bank-profile-mcp/compare/v0.0.5...v0.0.6
 [0.0.5]: https://github.com/sebastienrousseau/iso20022-bank-profile-mcp/compare/v0.0.4...v0.0.5

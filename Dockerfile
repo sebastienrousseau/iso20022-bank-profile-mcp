@@ -19,18 +19,23 @@ ENV PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
 # pyproject.toml carries ``readme = "README.md"``, so README.md must be
-# present at build-time for ``pip install .`` to resolve the package
+# present at build-time for the wheel build to resolve the package
 # metadata. The bundled clearing-profile JSON ships inside the package tree.
 COPY pyproject.toml README.md ./
 COPY requirements/runtime.txt ./requirements/runtime.txt
 COPY iso20022_bank_profile_mcp ./iso20022_bank_profile_mcp
 
-# Install the published runtime deps (mcp, pydantic, defusedxml, ...) from
-# the hash-pinned requirements/runtime.txt, then this package on its own
-# (--no-deps), into a self-contained virtualenv.
+# Every dependency, and the poetry-core build backend, comes from the
+# hash-pinned requirements/runtime.txt, so the build installs nothing
+# unpinned (OpenSSF Scorecard Pinned-Dependencies). The package is built
+# from this checkout without build isolation and installed with --no-deps
+# on top, into a self-contained virtualenv.
 RUN python -m venv /opt/venv \
     && /opt/venv/bin/pip install --require-hashes -r requirements/runtime.txt \
-    && /opt/venv/bin/pip install --no-deps .
+    && /opt/venv/bin/pip wheel --no-deps --no-build-isolation --wheel-dir /tmp/wheel . \
+    && /opt/venv/bin/pip install --no-deps /tmp/wheel/*.whl \
+    && /opt/venv/bin/pip check \
+    && rm -rf /tmp/wheel
 
 
 FROM python:3.15-slim@sha256:65a65fc7b30b06cb6df4930fd4650697cb23f4c2698ab81fc87e4b031bc36928

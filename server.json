@@ -6,12 +6,12 @@
     "url": "https://github.com/sebastienrousseau/iso20022-bank-profile-mcp",
     "source": "github"
   },
-  "version": "0.0.7",
+  "version": "0.0.8",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "iso20022-bank-profile-mcp",
-      "version": "0.0.7",
+      "version": "0.0.8",
       "transport": {
         "type": "stdio"
       }
