@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 
 - `docutils` 0.23.2 in the build tools, with a floor of 0.23.1: older
-  releases have two advisories. `ruff` 0.17.8.
+  releases have two advisories. `ruff` 0.17.8 and `mypy` 2.5.0.
 
 ### Changed
 
