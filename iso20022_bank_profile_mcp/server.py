@@ -31,8 +31,8 @@ serves authenticated streamable HTTP (see
 
 from __future__ import annotations
 
-import argparse
 import json
+import os
 from typing import Annotated, Any
 
 from mcp.types import ToolAnnotations
@@ -40,7 +40,7 @@ from pydantic import Field
 
 from iso20022_bank_profile_mcp import (
     __version__,
-    _cli,
+    _command_line,
     _transports,
     entitlement,
 )
@@ -60,7 +60,11 @@ from iso20022_bank_profile_mcp.models import (
     ValidateProfileRequest,
     ValidateProfileResponse,
 )
-from iso20022_bank_profile_mcp.tracing import init_tracing, traced_tool
+from iso20022_bank_profile_mcp.tracing import (
+    OTLP_ENDPOINT_ENV,
+    init_tracing,
+    traced_tool,
+)
 
 server = build_server("iso20022-bank-profile", __version__)
 
@@ -382,61 +386,8 @@ def main(argv: list[str] | None = None) -> None:
     :mod:`iso20022_bank_profile_mcp._cli` and
     :mod:`iso20022_bank_profile_mcp._transports`.
     """
-    parser = argparse.ArgumentParser(
-        prog="iso20022-bank-profile-mcp",
-        description=(
-            f"iso20022-bank-profile-mcp {__version__}: an MCP server. "
-            "Speaks stdio by default; --transport=http serves "
-            "authenticated streamable HTTP for shared multi-tenant "
-            "deployments (OAuth 2.1 via the ISO20022_BANK_PROFILE_OAUTH_* "
-            "environment variables, or the static dev-mode "
-            "ISO20022_BANK_PROFILE_TOKEN token); "
-            "--transport=streamable-http and --transport=sse serve the "
-            "suite's unauthenticated HTTP transports on --host/--port."
-        ),
-        # ``_cli.add_arguments`` defines ``--transport`` with the
-        # suite's three choices; the definition below replaces it with
-        # the four this server speaks while keeping ``--host``/``--port``.
-        conflict_handler="resolve",
-    )
-    parser.add_argument(
-        "--version",
-        action="version",
-        version=f"iso20022-bank-profile-mcp {__version__}",
-    )
-    _cli.add_arguments(parser)
-    parser.add_argument(
-        "--transport",
-        choices=("stdio", "http", *_transports.TRANSPORTS[1:]),
-        default="stdio",
-        help=(
-            "MCP transport to serve: 'stdio' (default; launched by a "
-            "local MCP client), 'http' (authenticated streamable HTTP, "
-            "see transport.py: mandatory bearer-token auth on --bind), "
-            "'streamable-http' (HTTP at --host:--port/mcp, protocol "
-            "2026-07-28 and 2025-11-25, no auth) or 'sse' (the older "
-            "HTTP+SSE transport at /sse and /messages/, no auth)."
-        ),
-    )
-    parser.add_argument(
-        "--bind",
-        default=None,
-        metavar="HOST:PORT",
-        help="Address for --transport=http (default: 127.0.0.1:8080).",
-    )
-    parser.add_argument(
-        "--otel-endpoint",
-        default=None,
-        metavar="URL",
-        help=(
-            "Enable OpenTelemetry tracing and export spans to this OTLP/HTTP "
-            "endpoint (requires the optional 'otel' extra). Without a value, "
-            "the OTEL_EXPORTER_OTLP_ENDPOINT environment variable is honoured. "
-            "Applies to every transport."
-        ),
-    )
-    args = parser.parse_args(argv)
-    if args.otel_endpoint:
+    args = _command_line.build_parser().parse_args(argv)
+    if args.otel_endpoint or os.environ.get(OTLP_ENDPOINT_ENV):
         init_tracing(endpoint=args.otel_endpoint)
     if args.transport == "http":
         from iso20022_bank_profile_mcp.http import transport

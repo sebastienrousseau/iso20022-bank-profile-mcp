@@ -182,6 +182,24 @@ def test_main_otel_endpoint_inits_tracing(
     assert endpoints == ["http://localhost:4318/v1/traces"]
 
 
+def test_main_reads_the_otel_endpoint_from_the_environment(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The variable alone turns tracing on, as ``--help`` promises."""
+    endpoints: list[str | None] = []
+    monkeypatch.setattr(server_mod.server, "run", lambda: None)
+    monkeypatch.setattr(
+        server_mod,
+        "init_tracing",
+        lambda endpoint: endpoints.append(endpoint) or True,
+    )
+    monkeypatch.setenv(
+        "OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4318/v1/traces"
+    )
+    server_mod.main([])
+    assert endpoints == [None]
+
+
 def test_main_transport_http(monkeypatch: pytest.MonkeyPatch) -> None:
     """``--transport=http`` hands off to the HTTP transport with the bind."""
     from iso20022_bank_profile_mcp.http import transport as transport_mod
